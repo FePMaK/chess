@@ -92,7 +92,9 @@ wss.on('connection', (ws) => {
     if (msg.type === 'CREATE_ROOM') {
       const code = genCode();
       const profile = sanitizeProfile(msg.profile);
+      const mode = msg.mode === 'moba' ? 'moba' : 'rpg';
       rooms.set(code, {
+        mode,
         players: { white: ws, black: null },
         profiles: { white: profile, black: null },
         turn: 'white',
@@ -116,10 +118,11 @@ wss.on('connection', (ws) => {
       ws.roomId = code;
       ws.color = 'black';
 
-      send(ws, { type: 'ROOM_JOINED', roomId: code, color: 'black' });
+      send(ws, { type: 'ROOM_JOINED', roomId: code, color: 'black', mode: room.mode });
       broadcast(room, {
         type: 'GAME_START',
         roomId: code,
+        mode: room.mode,
         turn: 'white',
         profiles: room.profiles
       });

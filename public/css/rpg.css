@@ -1,193 +1,3 @@
-:root {
-    --bg-page: #302e2b;
-    --bg-sidebar: #262421;
-    --bg-panel: #211f1c;
-    --bg-card: #2c2926;
-    --bg-hover: #3b3733;
-    --border: #3d3a36;
-    --text: #e6e4e0;
-    --muted: #a29f99;
-    --green: #81b64c;
-    --green-dark: #5f8c34;
-    --board-light: #ebecd0;
-    --board-dark: #739552;
-    --last-move: rgba(246, 246, 105, 0.56);
-    --gold: #f0be43;
-    --hp-warn: #e09f3e;
-    --hp-crit: #d9534f;
-}
-
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    user-select: none;
-}
-
-html,
-body {
-    height: 100vh;
-    overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: var(--bg-page);
-    color: var(--text);
-}
-
-button,
-input,
-select {
-    font-family: inherit;
-}
-
-button {
-    cursor: pointer;
-    border: 1px solid var(--border);
-    background: var(--bg-card);
-    color: var(--text);
-    border-radius: 6px;
-    padding: 7px 10px;
-    font-weight: 500;
-    font-size: 0.82rem;
-}
-
-button:hover:not(:disabled) {
-    background: var(--bg-hover);
-}
-
-button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-.btn-green {
-    background: var(--green);
-    border-color: var(--green-dark);
-    color: #fff;
-}
-
-.btn-green:hover:not(:disabled) {
-    background: #8ec458;
-}
-
-.btn-small {
-    padding: 5px 10px;
-    font-size: 0.78rem;
-}
-
-/* Главное меню в стиле Chess.com */
-.mode-screen {
-    height: 100vh;
-    overflow-y: auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background:
-        radial-gradient(circle at 50% 18%, rgba(129, 182, 76, 0.14), transparent 52%),
-        var(--bg-page);
-}
-
-.mode-card-shell {
-    max-width: 760px;
-    width: 100%;
-    background: rgba(33, 31, 28, 0.94);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 32px 28px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    text-align: center;
-}
-
-.mode-card-shell h1 {
-    font-size: 2.1rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    margin-bottom: 6px;
-    color: #fff;
-}
-
-.mode-card-shell>p {
-    color: var(--muted);
-    margin-bottom: 22px;
-    font-size: 0.92rem;
-}
-
-.profile-bar {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    background: var(--bg-sidebar);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px;
-    margin-bottom: 18px;
-    text-align: left;
-}
-
-.field {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    font-size: 0.82rem;
-    color: var(--muted);
-}
-
-.field input,
-.field select {
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    color: #fff;
-    border-radius: 6px;
-    padding: 8px 10px;
-    font-size: 0.9rem;
-}
-
-.mode-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 16px;
-}
-
-.mode-box {
-    background: var(--bg-sidebar);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    text-align: left;
-}
-
-.mode-title {
-    font-size: 1.12rem;
-    font-weight: 600;
-}
-
-.room-row {
-    display: flex;
-    gap: 8px;
-}
-
-.room-input {
-    width: 100%;
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    color: #fff;
-    border-radius: 6px;
-    padding: 8px;
-    text-align: center;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-weight: 600;
-}
-
-.online-status {
-    font-size: 0.82rem;
-    color: var(--gold);
-    min-height: 18px;
-}
-
 /* Основной лейаут без прокрутки */
 .app-shell {
     display: none;
@@ -306,6 +116,11 @@ button:disabled {
     flex-shrink: 0;
 }
 
+.player-gold {
+    font-size: 0.8rem;
+    color: var(--gold);
+    font-weight: 600;
+}
 
 .clock-box {
     background: #1b1916;
@@ -325,6 +140,10 @@ button:disabled {
 .clock-box.active {
     background: #fff;
     color: #1b1916;
+}
+
+.clock-box.low-time {
+    color: var(--hp-crit);
 }
 
 .clock-icon {
@@ -354,7 +173,9 @@ button:disabled {
 }
 
 .board-frame,
-.board-inner {
+.board-inner,
+.board-stage .board-frame,
+.board-stage .board-inner {
     width: min(calc(100vw - 520px), calc(100vh - 108px));
     height: min(calc(100vw - 520px), calc(100vh - 108px));
     aspect-ratio: 1 / 1;
@@ -371,6 +192,7 @@ button:disabled {
     overflow: hidden;
 }
 
+#animLayer,
 .anim-layer {
     position: absolute;
     inset: 0;
@@ -549,10 +371,49 @@ button:disabled {
     left: 16%;
     width: 68%;
     height: 4px;
-    background: rgba(24, 22, 19, 0.35);
-    border-radius: 999px;
     overflow: hidden;
+    border-radius: 999px;
     z-index: 4;
+}
+
+.hp-bar-track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: rgba(24, 22, 19, 0.45);
+}
+
+.hp-preview-dmg {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: rgba(255, 77, 77, 0.88);
+    pointer-events: none;
+    transition: width 0.14s ease, left 0.14s ease;
+}
+
+.hp-preview-counter {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: rgba(240, 190, 67, 0.9);
+    pointer-events: none;
+    transition: width 0.14s ease, left 0.14s ease;
+}
+
+.hp-preview-lethal {
+    background: #ff2424;
+    animation: lethalBarPulse 0.75s ease-in-out infinite alternate;
+}
+
+@keyframes lethalBarPulse {
+    from {
+        filter: brightness(0.95);
+    }
+
+    to {
+        filter: brightness(1.45);
+    }
 }
 
 .hp-bar-fill {
@@ -599,6 +460,56 @@ button:disabled {
     }
 }
 
+.cell.crit-flash {
+    box-shadow: inset 0 0 0 4px var(--gold), 0 0 18px rgba(240, 190, 67, 0.75);
+}
+
+.piece.crit-hit {
+    animation: critPulse 0.45s ease;
+    filter: drop-shadow(0 0 10px rgba(240, 190, 67, 0.95));
+}
+
+@keyframes critPulse {
+    0% {
+        transform: scale(1);
+    }
+
+    35% {
+        transform: scale(1.22) rotate(-5deg);
+    }
+
+    70% {
+        transform: scale(0.95) rotate(4deg);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.crit-burst {
+    position: absolute;
+    inset: -12%;
+    pointer-events: none;
+    z-index: 24;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, rgba(255, 244, 184, 0.95) 0%, rgba(240, 190, 67, 0.55) 38%, transparent 70%);
+    animation: critBurstAnim 0.42s ease-out forwards;
+}
+
+@keyframes critBurstAnim {
+    0% {
+        opacity: 1;
+        transform: scale(0.45) rotate(0deg);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.45) rotate(35deg);
+    }
+}
+
 .floating-text {
     position: absolute;
     top: 20%;
@@ -610,6 +521,7 @@ button:disabled {
     pointer-events: none;
     z-index: 25;
     animation: floatUp 1s ease-out forwards;
+    white-space: nowrap;
 }
 
 @keyframes floatUp {
@@ -625,7 +537,8 @@ button:disabled {
 }
 
 /* Правая панель */
-.right-panel {
+.right-panel,
+.side-panel {
     height: calc(100vh - 20px);
     background: var(--bg-panel);
     border: 1px solid var(--border);
@@ -777,7 +690,8 @@ button:disabled {
     font-size: 0.76rem;
 }
 
-.target-banner {
+.target-banner,
+.targeting-banner {
     margin: 8px 10px 0;
     padding: 6px 8px;
     border-radius: 6px;
@@ -800,69 +714,7 @@ button:disabled {
     gap: 8px;
 }
 
-/* Модальные окна */
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.72);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-    padding: 16px;
-}
-
-.modal-overlay.open {
-    display: flex;
-}
-
-.modal {
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 20px;
-    max-width: 440px;
-    width: 100%;
-}
-
-.modal.center {
-    text-align: center;
-}
-
-.modal h2 {
-    margin-bottom: 10px;
-}
-
-.modal p {
-    color: var(--muted);
-    font-size: 0.9rem;
-}
-
-.modal ul {
-    padding-left: 18px;
-    line-height: 1.6;
-    font-size: 0.9rem;
-}
-
-.modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 16px;
-}
-
-.modal-footer.center {
-    justify-content: center;
-}
-
 @media (max-width: 1120px) {
-
-    html,
-    body {
-        height: auto;
-        overflow: auto;
-    }
-
     .app-shell.active {
         display: flex;
         flex-direction: column;
@@ -897,7 +749,8 @@ button:disabled {
     }
 
     .board-column,
-    .right-panel {
+    .right-panel,
+    .side-panel {
         height: auto;
     }
 
@@ -906,6 +759,7 @@ button:disabled {
         width: 100%;
         max-width: 90vw;
         height: auto;
+        aspect-ratio: 1 / 1;
     }
 
     .split-body {

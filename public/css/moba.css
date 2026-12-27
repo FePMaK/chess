@@ -1,0 +1,289 @@
+.moba-container {
+    --moba-cols: 21;
+    --moba-rows: 5;
+    --moba-cell: clamp(44px, 4.4vw, 64px);
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    color: var(--text-main, #eef2f7);
+}
+
+.moba-container.active {
+    display: flex;
+}
+
+/* Верхняя панель */
+.moba-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(18, 22, 31, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.moba-topbar-left,
+.moba-topbar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.moba-turn-badge,
+.moba-stat-pill {
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.moba-stat-pill.is-enemy {
+    border-color: rgba(255, 107, 107, 0.35);
+    color: #ffc9c9;
+}
+
+/* Коридор 21x5 */
+.moba-lane-scroll {
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    border-radius: 14px;
+    background: radial-gradient(circle at 50% 50%, rgba(44, 66, 54, 0.45), rgba(13, 17, 24, 0.95));
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.moba-lane {
+    display: grid;
+    grid-template-columns: repeat(var(--moba-cols), var(--moba-cell));
+    grid-template-rows: repeat(var(--moba-rows), var(--moba-cell));
+    gap: 3px;
+    padding: 10px;
+    width: max-content;
+    margin: 0 auto;
+}
+
+.moba-cell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: rgba(34, 46, 40, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.moba-cell:hover {
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.moba-cell.is-bush {
+    background: rgba(36, 94, 58, 0.55);
+    border-color: rgba(105, 219, 124, 0.35);
+}
+
+.moba-cell.is-target {
+    border-color: #ffd43b;
+    box-shadow: inset 0 0 0 2px rgba(255, 212, 59, 0.45);
+    background: rgba(255, 212, 59, 0.14);
+}
+
+.moba-cell.is-trap::after {
+    content: '🪤';
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+.moba-cell.is-zone {
+    background: rgba(255, 107, 53, 0.24);
+    border-color: rgba(255, 146, 43, 0.7);
+}
+
+.moba-zone-badge {
+    position: absolute;
+    top: 2px;
+    left: 3px;
+    padding: 1px 4px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(0, 0, 0, 0.72);
+    color: #ffa94d;
+    pointer-events: none;
+}
+
+/* Юниты, башни и трон */
+.moba-unit {
+    position: relative;
+    width: 88%;
+    height: 88%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 2px solid transparent;
+}
+
+.moba-unit.side-white {
+    background: rgba(77, 171, 247, 0.2);
+    border-color: rgba(116, 192, 252, 0.75);
+}
+
+.moba-unit.side-black {
+    background: rgba(255, 107, 107, 0.2);
+    border-color: rgba(255, 135, 135, 0.75);
+}
+
+.moba-unit.kind-tower {
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.moba-unit.kind-nexus {
+    width: 96%;
+    height: 96%;
+    border-width: 2.5px;
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
+}
+
+.moba-unit.kind-hero.is-aggro {
+    box-shadow: 0 0 0 2px #ff4d4f, 0 0 12px rgba(255, 77, 79, 0.75);
+}
+
+.moba-unit-icon {
+    font-size: calc(var(--moba-cell) * 0.42);
+    line-height: 1;
+}
+
+.moba-unit.kind-creep .moba-unit-icon {
+    font-size: calc(var(--moba-cell) * 0.34);
+}
+
+.moba-hp {
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    bottom: 3px;
+    height: 5px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.65);
+}
+
+.moba-hp-fill {
+    height: 100%;
+    transition: width 0.18s ease;
+}
+
+.moba-unit.side-white .moba-hp-fill {
+    background: linear-gradient(90deg, #339af0, #69db7c);
+}
+
+.moba-unit.side-black .moba-hp-fill {
+    background: linear-gradient(90deg, #fa5252, #ff922b);
+}
+
+/* Всплывающий урон / золото */
+.moba-floating-text {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 800;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    pointer-events: none;
+    animation: mobaFloatUp 0.95s ease-out forwards;
+}
+
+@keyframes mobaFloatUp {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, 4px);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -24px);
+    }
+}
+
+/* Нижний HUD: герои, Q/W/E/R, магазин */
+.moba-hud {
+    display: grid;
+    grid-template-columns: minmax(180px, 240px) minmax(300px, 1.4fr) minmax(240px, 1fr);
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(18, 22, 31, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.moba-hud-label {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(238, 242, 247, 0.65);
+    margin-bottom: 6px;
+}
+
+.moba-chip-row,
+.moba-skills-bar,
+.moba-shop-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.moba-chip,
+.moba-skill-btn,
+.moba-item-btn {
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.moba-chip.is-active,
+.moba-skill-btn.is-selected {
+    border-color: #ffd43b;
+    background: rgba(255, 212, 59, 0.2);
+    color: #fff3bf;
+}
+
+.moba-skill-btn {
+    min-width: 112px;
+    text-align: left;
+}
+
+.moba-chip:disabled,
+.moba-skill-btn:disabled,
+.moba-item-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+    .moba-hud {
+        grid-template-columns: 1fr;
+    }
+}
