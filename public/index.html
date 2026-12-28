@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RPG-Шахматы &amp; MOBA</title>
+  <title>RPG-Chess &amp; DotaChess</title>
   <link rel="stylesheet" href="./css/base.css" />
   <link rel="stylesheet" href="./css/rpg.css" />
   <link rel="stylesheet" href="./css/moba.css" />
@@ -43,14 +43,15 @@
           <label class="field">
             <span>Игровой режим</span>
             <select id="modeSelect">
-              <option value="rpg">RPG-Chess</option>
+              <option value="rpg">RPG-Chess v22</option>
+              <option value="moba">Dota-Chess v35</option>
             </select>
           </label>
           <div class="room-row">
             <button class="btn-green" id="startHotSeatBtn" style="flex:1;">Играть локально</button>
           </div>
           <div class="room-row">
-            <button id="startBotBtn" style="flex:1;">🤖 Играть с ботом</button>
+            <button id="startBotBtn" style="flex:1;">Играть с ботом</button>
           </div>
         </div>
 
@@ -162,43 +163,8 @@
     </section>
   </div>
 
-  <!-- КОНТЕЙНЕР ДЛЯ ДРУГИХ РЕЖИМОВ (MOBA 1v1) -->
-  <section id="modeMount" class="mode-mount" aria-label="Дополнительные режимы">
-    <div id="mobaContainer" class="moba-container">
-      <header class="moba-topbar">
-        <div class="moba-topbar-left">
-          <button id="mobaBackBtn" type="button" class="btn-small">⇄ Режимы</button>
-          <span id="mobaTurnInfo" class="moba-turn-badge">Ход 1 · Белые</span>
-        </div>
-        <div class="moba-topbar-right">
-          <span id="mobaHeroStats" class="moba-stat-pill">Герой · HP · MP · Золото</span>
-          <span id="mobaEnemyStats" class="moba-stat-pill is-enemy">Враг · HP</span>
-          <button id="mobaEndTurnBtn" type="button" class="btn-green">Завершить ход</button>
-        </div>
-      </header>
-
-      <div class="moba-lane-scroll" role="region" aria-label="Линия 21 на 5">
-        <div id="mobaLane" class="moba-lane"></div>
-      </div>
-
-      <footer class="moba-hud">
-        <div class="moba-hud-group">
-          <div class="moba-hud-label">Выбор героя (1-й ход)</div>
-          <div id="mobaHeroPicker" class="moba-chip-row"></div>
-        </div>
-
-        <div class="moba-hud-group moba-skills-group">
-          <div class="moba-hud-label">Способности</div>
-          <div id="mobaSkillsBar" class="moba-skills-bar"></div>
-        </div>
-
-        <div class="moba-hud-group moba-shop-group">
-          <div class="moba-hud-label">Магазин предметов</div>
-          <div id="mobaShopBar" class="moba-shop-bar"></div>
-        </div>
-      </footer>
-    </div>
-  </section>
+  <!-- КОНТЕЙНЕР ДЛЯ ДРУГИХ РЕЖИМОВ (MOBA v29 17x17) -->
+  <section id="modeMount" class="mode-mount" aria-label="Chess MOBA v29"></section>
 
   <!-- МОДАЛКИ -->
   <div class="modal-overlay" id="confirmRestartModal">

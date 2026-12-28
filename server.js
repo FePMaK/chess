@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
@@ -27,6 +28,10 @@ function genCode() {
     code += String(Math.floor(Math.random() * 10));
   }
   return rooms.has(code) ? genCode() : code;
+}
+
+function genSeed() {
+  return crypto.randomBytes(4).readUInt32BE(0) || 133742;
 }
 
 function sanitizeProfile(p) {
@@ -93,8 +98,10 @@ wss.on('connection', (ws) => {
       const code = genCode();
       const profile = sanitizeProfile(msg.profile);
       const mode = msg.mode === 'moba' ? 'moba' : 'rpg';
+      const seed = genSeed();
       rooms.set(code, {
         mode,
+        seed,
         players: { white: ws, black: null },
         profiles: { white: profile, black: null },
         turn: 'white',
@@ -102,7 +109,7 @@ wss.on('connection', (ws) => {
       });
       ws.roomId = code;
       ws.color = 'white';
-      send(ws, { type: 'ROOM_CREATED', roomId: code, color: 'white' });
+      send(ws, { type: 'ROOM_CREATED', roomId: code, color: 'white', mode, seed });
       return;
     }
 
@@ -118,11 +125,12 @@ wss.on('connection', (ws) => {
       ws.roomId = code;
       ws.color = 'black';
 
-      send(ws, { type: 'ROOM_JOINED', roomId: code, color: 'black', mode: room.mode });
+      send(ws, { type: 'ROOM_JOINED', roomId: code, color: 'black', mode: room.mode, seed: room.seed });
       broadcast(room, {
         type: 'GAME_START',
         roomId: code,
         mode: room.mode,
+        seed: room.seed,
         turn: 'white',
         profiles: room.profiles
       });
@@ -137,6 +145,7 @@ wss.on('connection', (ws) => {
       if (msg.action.kind === 'RESTART') {
         room.finished = false;
         room.turn = 'white';
+        room.seed = genSeed();
       } else if (msg.action.endTurn) {
         room.turn = room.turn === 'white' ? 'black' : 'white';
       }

@@ -14,7 +14,7 @@ let activeMode = null;
 let selectedModeId = 'rpg';
 let onlineMode = false;
 let myColor = null;
-let mobaTemplateHtml = null;
+let roomSeed = null;
 
 const context = {
   net: null,
@@ -27,21 +27,26 @@ const net = new NetworkClient((msg) => {
 
   if (msg.type === 'ROOM_CREATED') {
     myColor = msg.color;
+    roomSeed = msg.seed ?? null;
     if (msg.mode && MODES[msg.mode]) selectedModeId = msg.mode;
     if (status) {
       status.textContent = `Код: ${msg.roomId} (${selectedModeId.toUpperCase()}) — ждём Черных...`;
     }
   } else if (msg.type === 'ROOM_JOINED') {
     myColor = msg.color;
+    roomSeed = msg.seed ?? null;
     if (msg.mode && MODES[msg.mode]) selectedModeId = msg.mode;
     if (status) status.textContent = `Подключено (${msg.roomId})...`;
   } else if (msg.type === 'GAME_START') {
     onlineMode = true;
     const modeId = msg.mode && MODES[msg.mode] ? msg.mode : selectedModeId;
     selectedModeId = modeId;
+    if (msg.seed != null) roomSeed = msg.seed;
     mountMode(modeId, {
       onlineMode: true,
       myColor,
+      seed: roomSeed,
+      roomId: msg.roomId,
       profiles: msg.profiles
     });
   } else if (msg.type === 'OPPONENT_LEFT' || msg.type === 'OPPONENT_FORFEIT') {
@@ -56,25 +61,8 @@ const net = new NetworkClient((msg) => {
 
 context.net = net;
 
-function cacheMobaTemplate() {
-  const modeMount = document.getElementById('modeMount');
-  const mobaEl = modeMount?.querySelector('#mobaContainer');
-  if (mobaEl && !mobaTemplateHtml) {
-    mobaTemplateHtml = mobaEl.outerHTML;
-  }
-}
-
-function ensureMobaTemplate() {
-  const modeMount = document.getElementById('modeMount');
-  if (!modeMount) return null;
-  if (!modeMount.querySelector('#mobaContainer') && mobaTemplateHtml) {
-    modeMount.innerHTML = mobaTemplateHtml;
-  }
-  return modeMount;
-}
-
 function getMountTarget(modeId) {
-  if (modeId === 'moba') return ensureMobaTemplate();
+  if (modeId === 'moba') return document.getElementById('modeMount');
   return document.getElementById('gameScreen');
 }
 
@@ -120,6 +108,7 @@ function openModeMenu() {
   activeMode = null;
   onlineMode = false;
   myColor = null;
+  roomSeed = null;
 
   const gameScreen = document.getElementById('gameScreen');
   const modeMount = document.getElementById('modeMount');
@@ -129,18 +118,17 @@ function openModeMenu() {
   if (modeMount) {
     modeMount.classList.remove('active');
     modeMount.style.display = 'none';
-    if (mobaTemplateHtml) modeMount.innerHTML = mobaTemplateHtml;
+    modeMount.innerHTML = '';
   }
   if (modeScreen) modeScreen.style.display = 'flex';
 }
 
 function syncBotControlsAvailability() {
   const botBtn = document.getElementById('startBotBtn');
-  if (botBtn) botBtn.disabled = selectedModeId !== 'rpg';
+  if (botBtn) botBtn.disabled = false;
 }
 
 function bindShellEvents() {
-  cacheMobaTemplate();
   hydrateProfileInputs();
 
   const modeSelect = document.getElementById('modeSelect');
@@ -159,18 +147,20 @@ function bindShellEvents() {
     mountMode(selectedModeId, {
       onlineMode: false,
       myColor: null,
-      botColor: null
+      botColor: null,
+      gameMode: selectedModeId === 'moba' ? 'hotseat' : 'hotseat'
     });
   });
 
   document.getElementById('startBotBtn')?.addEventListener('click', () => {
     onlineMode = false;
     myColor = null;
-    mountMode('rpg', {
+    mountMode(selectedModeId, {
       onlineMode: false,
       myColor: null,
       botColor: 'black',
-      botDifficulty: 'hardcore'
+      botDifficulty: 'hardcore',
+      gameMode: 'bot'
     });
   });
 
