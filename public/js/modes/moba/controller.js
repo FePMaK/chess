@@ -499,13 +499,16 @@ export const mobaMode = {
       let CELL = BASE_LOGIC_SIZE / GRID;
   
       function syncCanvasHiDPI() {
+        const rect = canvas.getBoundingClientRect();
+        const cssSize = rect.width > 0 ? rect.width : BASE_LOGIC_SIZE;
         const dpr = Math.max(1, window.devicePixelRatio || 1);
-        const target = Math.round(BASE_LOGIC_SIZE * dpr);
+        const target = Math.max(1, Math.round(cssSize * dpr));
         if (canvas.width !== target || canvas.height !== target) {
           canvas.width = target;
           canvas.height = target;
         }
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const scale = target / BASE_LOGIC_SIZE;
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
         ctx.imageSmoothingEnabled = false;
         CELL = BASE_LOGIC_SIZE / GRID;
       }
@@ -609,7 +612,7 @@ export const mobaMode = {
       const DIRE_SPAWN_LANES = {
         top: [[14, 1], [12, 1], [8, 1], [4, 1], [1, 1], [1, 5], [1, 10], [1, 14]],
         mid: [[14, 2], [12, 4], [10, 6], [8, 8], [6, 10], [4, 12], [2, 14]],
-        bot: [[15, 0], [15, 4], [15, 8], [15, 12], [15, 15], [11, 15], [6, 15], [2, 15]]
+        bot: [[15, 2], [15, 4], [15, 8], [15, 12], [15, 15], [11, 15], [6, 15], [2, 15]]
       };
   
       const FOREST_SET = new Set([
@@ -2169,6 +2172,7 @@ export const mobaMode = {
   
       const onResize = () => syncCanvasHiDPI();
       window.addEventListener('resize', onResize);
+      window.visualViewport?.addEventListener('resize', onResize);
   
       const clockTimer = setInterval(() => {
         if (state.phase === 'ended' || destroyed) return;
@@ -2232,6 +2236,7 @@ export const mobaMode = {
         cancelAnimationFrame(rafId);
         clearInterval(clockTimer);
         window.removeEventListener('resize', onResize);
+        window.visualViewport?.removeEventListener('resize', onResize);
         document.removeEventListener('pointerdown', onFirstUserGesture);
         document.removeEventListener('keydown', onFirstUserGesture);
         canvas.removeEventListener('mousemove', onMouseMove);
