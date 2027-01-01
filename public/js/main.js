@@ -4,10 +4,15 @@ import { getMyProfile, hydrateProfileInputs } from './profiles.js';
 import { assertModeContract } from './mode-contract.js';
 import { rpgMode } from './modes/rpg/controller.js';
 import { mobaMode } from './modes/moba/controller.js';
+import { chessRoyaleMode } from './modes/chessroyale/controller.js';
+
+// Изолированные режимы монтируются в #modeMount (а не в #gameScreen).
+const ISOLATED_MODE_IDS = new Set(['moba', 'chessroyale']);
 
 const MODES = {
   rpg: assertModeContract(rpgMode),
-  moba: assertModeContract(mobaMode)
+  moba: assertModeContract(mobaMode),
+  chessroyale: assertModeContract(chessRoyaleMode)
 };
 
 let activeMode = null;
@@ -62,7 +67,7 @@ const net = new NetworkClient((msg) => {
 context.net = net;
 
 function getMountTarget(modeId) {
-  if (modeId === 'moba') return document.getElementById('modeMount');
+  if (ISOLATED_MODE_IDS.has(modeId)) return document.getElementById('modeMount');
   return document.getElementById('gameScreen');
 }
 
@@ -79,7 +84,7 @@ function mountMode(modeId, options = {}) {
 
   if (modeScreen) modeScreen.style.display = 'none';
 
-  if (nextMode.id === 'moba') {
+  if (ISOLATED_MODE_IDS.has(nextMode.id)) {
     gameScreen?.classList.remove('active');
     if (modeMount) {
       modeMount.style.display = '';
@@ -97,8 +102,9 @@ function mountMode(modeId, options = {}) {
     nextMode.mount(target, context, options);
   } catch (err) {
     console.error(`[${nextMode.id.toUpperCase()} mount failed]`, err);
-    if (modeMount && nextMode.id === 'moba') {
-      modeMount.innerHTML = `<div style="padding:24px;color:#ff8787;font-family:monospace;">Ошибка запуска MOBA: ${err.message}</div>`;
+    if (modeMount && ISOLATED_MODE_IDS.has(nextMode.id)) {
+      const modeLabel = nextMode.id === 'moba' ? 'MOBA' : 'Chess Royale';
+      modeMount.innerHTML = `<div style="padding:24px;color:#ff8787;font-family:monospace;">Ошибка запуска ${modeLabel}: ${err.message}</div>`;
     }
   }
 }

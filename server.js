@@ -56,7 +56,19 @@ function broadcast(room, data, exceptWs = null) {
 }
 
 function serveStatic(req, res) {
-  const cleanUrl = (req.url || '/').split('?')[0];
+  const rawPath = (req.url || '/').split('?')[0];
+
+  // Путь из URL приходит percent-encoded (например, пробелы как %20),
+  // поэтому декодируем его до обращения к файловой системе.
+  let cleanUrl;
+  try {
+    cleanUrl = decodeURIComponent(rawPath);
+  } catch (_) {
+    res.writeHead(400);
+    res.end('Bad request');
+    return;
+  }
+
   let relPath = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+/, '');
   relPath = path.normalize(relPath);
 
@@ -67,6 +79,12 @@ function serveStatic(req, res) {
   }
 
   const filePath = path.join(PUBLIC_DIR, relPath);
+  if (!filePath.startsWith(PUBLIC_DIR + path.sep)) {
+    res.writeHead(403);
+    res.end('Forbidden');
+    return;
+  }
+
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
     res.writeHead(404);
     res.end('Not found');
@@ -97,7 +115,7 @@ wss.on('connection', (ws) => {
     if (msg.type === 'CREATE_ROOM') {
       const code = genCode();
       const profile = sanitizeProfile(msg.profile);
-      const mode = msg.mode === 'moba' ? 'moba' : 'rpg';
+      const mode = ['moba', 'chessroyale'].includes(msg.mode) ? msg.mode : 'rpg';
       const seed = genSeed();
       rooms.set(code, {
         mode,
