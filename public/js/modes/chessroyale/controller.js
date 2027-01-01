@@ -149,6 +149,16 @@ export const chessRoyaleMode = {
           this._sendAction({ kind: 'CR_RESTART' });
         }
         break;
+      case 'CR_DECK':
+        if (this._online && this._role === 'guest') {
+          this._sendAction({ kind: 'CR_DECK', cards: data.cards });
+        }
+        break;
+      case 'CR_DECK_PHASE_START':
+        if (this._online && this._role === 'host') {
+          this._sendAction({ kind: 'CR_DECK_PHASE' });
+        }
+        break;
       case 'CR_MENU_REQUEST':
         this._showExitConfirm();
         break;
@@ -213,6 +223,10 @@ export const chessRoyaleMode = {
         this._post({ type: 'CR_APPLY_SNAPSHOT', snapshot: action.snapshot });
       } else if (action.kind === 'CR_RESTART') {
         this._post({ type: 'CR_RESET' });
+      } else if (action.kind === 'CR_DECK') {
+        this._post({ type: 'CR_APPLY_DECK', cards: action.cards });
+      } else if (action.kind === 'CR_DECK_PHASE') {
+        this._post({ type: 'CR_APPLY_DECK_PHASE' });
       }
       return;
     }

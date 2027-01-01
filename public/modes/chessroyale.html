@@ -757,6 +757,250 @@
       gap: 8px;
       justify-content: center;
       margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    /* ── Конструктор колоды (пикер 8 карт) ────────────────────────────────── */
+    .deck-modal {
+      max-width: 960px;
+      max-height: 94vh;
+      text-align: left;
+      padding: 16px 18px;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .deck-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .deck-head h2 {
+      font-size: 1.05rem;
+    }
+
+    .deck-timer {
+      background: #0c2654;
+      border: 1px solid #1d4ed8;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-weight: 800;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .deck-timer.low {
+      border-color: var(--hp-crit);
+      color: #ffb4b0;
+      animation: deckPulse 0.9s infinite;
+    }
+
+    @keyframes deckPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .deck-status {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .deck-status .st {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+
+    .deck-status .st.ready {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .deck-presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .deck-chip {
+      font-size: 0.74rem;
+      padding: 5px 9px;
+    }
+
+    .deck-chip.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: #35312c;
+    }
+
+    .deck-slots {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+    }
+
+    .deck-slot {
+      position: relative;
+      min-height: 66px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 3px 4px;
+      font-size: 0.64rem;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .deck-slot.filled {
+      border-style: solid;
+      border-color: #6b655d;
+    }
+
+    .deck-slot.filled:hover:not(:disabled) {
+      border-color: var(--hp-crit);
+    }
+
+    .deck-slot.empty {
+      color: var(--muted);
+      border-style: dashed;
+    }
+
+    .deck-slot .ds-cost {
+      position: absolute;
+      top: 3px;
+      right: 5px;
+      font-weight: 800;
+      font-size: 0.66rem;
+      color: var(--elixir-light);
+    }
+
+    .deck-slot .ds-plus {
+      font-size: 1.05rem;
+      line-height: 1;
+      color: var(--muted);
+    }
+
+    .ds-icon {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .ds-glyph {
+      font-size: 1.1rem;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .ds-name {
+      font-size: 0.6rem;
+      color: var(--muted);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deck-pool {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      gap: 6px;
+      overflow-y: auto;
+      max-height: 34vh;
+      padding-right: 4px;
+    }
+
+    .deck-pool-card {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-align: left;
+      padding: 6px 8px;
+      background: var(--bg-card);
+    }
+
+    .deck-pool-card.picked {
+      border-color: var(--green);
+      opacity: 0.5;
+    }
+
+    .deck-pool-card .dpc-icon {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .deck-pool-card .dpc-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .deck-pool-card .dpc-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      white-space: nowrap;
+    }
+
+    .deck-pool-card .dpc-sub {
+      font-size: 0.6rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .guide-item.in-deck {
+      border-color: var(--green);
+      box-shadow: inset 3px 0 0 var(--green);
+    }
+
+    .deck-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .deck-foot-actions {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .deck-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 760px) {
+      .deck-slots {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .deck-pool {
+        max-height: 30vh;
+      }
     }
 
     @media (max-width: 1120px) {
@@ -831,6 +1075,7 @@
       <button class="nav-item" id="musicBtn">Музыка: ВКЛ</button>
       <button class="nav-item" id="envBtn">Фон: ВЫКЛ</button>
       <button class="nav-item" id="pauseBtn">Пауза</button>
+      <button class="nav-item" id="deckNavBtn">Колода</button>
       <button class="nav-item" id="restartNavBtn">Рестарт</button>
       <button class="nav-item" id="menuBtn">⇄ В меню</button>
       <div class="nav-footer">
@@ -962,7 +1207,31 @@
       <p id="modalDesc">Король повержен.</p>
       <div class="modal-actions">
         <button class="btn-green" id="modalRematchBtn">Реванш</button>
+        <button id="modalNewDeckBtn">Новая колода</button>
         <button id="modalCloseBtn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="deckModal">
+    <div class="modal deck-modal">
+      <div class="deck-head">
+        <h2 id="deckTitle">Соберите колоду — 8 карт</h2>
+        <span class="deck-timer" id="deckTimer" style="display:none">02:00</span>
+      </div>
+      <div class="deck-status" id="deckStatus" style="display:none">
+        <span class="st" id="deckStatusMe">Вы: выбираете…</span>
+        <span class="st" id="deckStatusOpp">Соперник: выбирает…</span>
+      </div>
+      <div class="deck-presets" id="deckPresets"></div>
+      <div class="deck-slots" id="deckSlots"></div>
+      <div class="deck-pool" id="deckPool"></div>
+      <div class="deck-foot">
+        <div class="deck-hint" id="deckHint"></div>
+        <div class="deck-foot-actions">
+          <button id="deckRandomBtn">🎲 Случайная колода</button>
+          <button class="btn-green" id="deckConfirmBtn" disabled>В бой!</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1030,6 +1299,356 @@
       };
 
       const DECK_ORDER = Object.keys(CARDS);
+
+      // ════════════════════════════════════════════════════════════════════════
+      //  КОЛОДА ИГРОКА: конструктор 8 карт, пресеты, авто-добивка случайными
+      // ════════════════════════════════════════════════════════════════════════
+      const DECK_SIZE = 8;
+      const HAND_SIZE = 4;
+      const DECK_PHASE_MS = 120000;                 // 2 минуты на сборку колоды (онлайн)
+      const DECK_STORAGE_KEY = 'chessroyale_deck_v1';
+
+      const DECK_PRESETS = [
+        {id: 'classic', name: 'Классика', cards: ['pawn', 'knight', 'bishop', 'crossbow', 'guard', 'cannon', 'fireball', 'zap']},
+        {id: 'rush', name: 'Пешки-раш', cards: ['clone_p', 'pawn', 'twin_pawns', 'barrel', 'berserk_p', 'rage', 'zap', 'goblin_hut']},
+        {id: 'swarm', name: 'Рой', cards: ['clone_p', 'scout_p', 'bomb_p', 'twin_pawns', 'goblin_hut', 'hut', 'rage', 'wind_shock']},
+        {id: 'siege', name: 'Осада', cards: ['guard', 'ice_golem', 'cannon', 'rook', 'mortar', 'heavy_rook', 'fireball', 'lightning']},
+        {id: 'towers', name: 'Башни', cards: ['cannon', 'tesla', 'xbow_tower', 'bomb_tower', 'elixir_pump', 'mortar', 'guard', 'zap']},
+        {id: 'arcane', name: 'Магия', cards: ['bishop', 'frost_mage', 'chain_b', 'mirror_hex', 'fireball', 'lightning', 'freeze', 'heal_wave']},
+        {id: 'royal', name: 'Королевский', cards: ['queen', 'paladin', 'ram_knight', 'cleric_b', 'guard', 'ice_golem', 'heal_wave', 'zap']},
+        {id: 'heavy', name: 'Тяжёлый', cards: ['heavy_rook', 'queen', 'paladin', 'spark_knight', 'ice_golem', 'guard', 'heal_wave', 'zap']}
+      ];
+
+      // иконки карт в пикере (те же спрайты, что и на поле)
+      const CARD_ICON_SRC = {
+        barrel: '../assets/building/barrel.png',
+        hut: '../assets/building/hut.png',
+        goblin_hut: '../assets/building/hut.png',
+        cannon: '../assets/building/pushka.png',
+        tesla: '../assets/building/Tesla.png',
+        bomb_tower: '../assets/building/Bomb_Tower.png',
+        inferno_tower: '../assets/building/inferno_tower.png',
+        xbow_tower: '../assets/building/arbalet.png',
+        elixir_pump: '../assets/texture/Elixir_Collector.png',
+        mortar: '../assets/building/Mortar.png'
+      };
+
+      // Состояние пикера (общее для бота и онлайна).
+      const deckPicker = {
+        open: false,
+        mode: 'bot',              // 'bot' | 'online'
+        timed: false,
+        submitted: false,
+        timerFired: false,
+        oppReady: false,
+        draft: [],
+        endsAt: 0,
+        title: 'Соберите колоду — 8 карт'
+      };
+
+      // Онлайн-фаза выбора колоды: хост собирает колоды обоих игроков.
+      const netDecks = {1: null, 2: null};
+      const deckPhase = {active: false, endsAt: 0};
+
+      function sanitizeDeck(cards) {
+        const out = [];
+        if (!Array.isArray(cards)) return out;
+        for (const raw of cards) {
+          const id = typeof raw === 'string' ? raw : '';
+          if (!id || !CARDS[id] || out.includes(id)) continue;
+          out.push(id);
+          if (out.length >= DECK_SIZE) break;
+        }
+        return out;
+      }
+
+      // Добивает колоду случайными уникальными картами до DECK_SIZE.
+      function fillDeckRandomly(cards) {
+        const out = sanitizeDeck(cards);
+        for (const id of shuffleArray(DECK_ORDER)) {
+          if (out.length >= DECK_SIZE) break;
+          if (!out.includes(id)) out.push(id);
+        }
+        return out;
+      }
+
+      function randomDeckCards() {
+        return shuffleArray(DECK_ORDER).slice(0, DECK_SIZE);
+      }
+
+      function getPreset(presetId) {
+        return DECK_PRESETS.find(p => p.id === presetId) || null;
+      }
+
+      function pickRandomBotPreset() {
+        const p = DECK_PRESETS[Math.floor(Math.random() * DECK_PRESETS.length)];
+        return {id: p.id, name: p.name, cards: [...p.cards]};
+      }
+
+      function loadSavedDeck() {
+        try {
+          const raw = localStorage.getItem(DECK_STORAGE_KEY);
+          if (!raw) return [];
+          return sanitizeDeck(JSON.parse(raw));
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveDeck(cards) {
+        try {
+          localStorage.setItem(DECK_STORAGE_KEY, JSON.stringify(sanitizeDeck(cards)));
+        } catch (_) {}
+      }
+
+      function avgCost(cards) {
+        const list = sanitizeDeck(cards);
+        if (!list.length) return 0;
+        return list.reduce((sum, id) => sum + CARDS[id].cost, 0) / list.length;
+      }
+
+      function deckNamesText(cards) {
+        return sanitizeDeck(cards).map(id => CARDS[id].name).join(', ');
+      }
+
+      function cardIconHtml(cardId) {
+        const c = CARDS[cardId];
+        if (!c) return '';
+        let src = CARD_ICON_SRC[cardId] || '';
+        if (!src && c.type === 'spell') src = '../assets/texture/orb.png';
+        if (!src && c.piece) src = `../assets/pieces/neo/w${c.piece}.png`;
+        const glyph = `<span class="ds-glyph"${src ? ' style="display:none"' : ''}>${c.glyph}</span>`;
+        if (!src) return glyph;
+        return `<img class="ds-icon" src="${src}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'" />${glyph}`;
+      }
+
+      // ── Пикер колоды: открытие / отрисовка / подтверждение ─────────────────
+      function setTickLabel(text) {
+        const el = document.getElementById('tickStatus');
+        if (el) el.textContent = text;
+      }
+
+      function deckPickerRemaining() {
+        if (!deckPicker.timed) return Infinity;
+        return Math.max(0, deckPicker.endsAt - performance.now());
+      }
+
+      function openDeckPicker(opts = {}) {
+        const timed = Boolean(opts.timed);
+        let draft = sanitizeDeck(opts.draft);
+        if (!draft.length && opts.usePrevDeck) draft = sanitizeDeck(state.decks && state.decks[1]);
+        if (!draft.length) draft = loadSavedDeck();
+
+        deckPicker.open = true;
+        deckPicker.mode = opts.mode || (netCfg.on ? 'online' : 'bot');
+        deckPicker.timed = timed;
+        deckPicker.submitted = false;
+        deckPicker.timerFired = false;
+        deckPicker.oppReady = false;
+        deckPicker.draft = draft.slice(0, DECK_SIZE);
+        deckPicker.endsAt = timed ? performance.now() + DECK_PHASE_MS : 0;
+        deckPicker.title = opts.title || 'Соберите колоду — 8 карт';
+
+        state.phase = 'deck';
+        state.paused = true;
+        state.selectedCardId = null;
+        state.draggingCardId = null;
+        state.hoverCell = null;
+        document.getElementById('gameOverModal').classList.remove('open');
+        document.getElementById('deckModal').classList.add('open');
+        const pauseBtn = document.getElementById('pauseBtn');
+        if (pauseBtn && !netCfg.on) pauseBtn.textContent = 'Старт';
+        setTickLabel('PAUSED');
+        renderDeckPicker();
+      }
+
+      function closeDeckPicker() {
+        deckPicker.open = false;
+        deckPicker.submitted = false;
+        deckPicker.timerFired = false;
+        deckPicker.timed = false;
+        deckPicker.oppReady = false;
+        deckPicker.endsAt = 0;
+        const modal = document.getElementById('deckModal');
+        if (modal) modal.classList.remove('open');
+      }
+
+      function updateDeckStatusUi() {
+        const timerEl = document.getElementById('deckTimer');
+        if (deckPicker.timed) {
+          timerEl.style.display = 'inline-block';
+          const sec = Math.ceil(deckPickerRemaining() / 1000);
+          timerEl.textContent = `⏱ ${formatClock(sec)}`;
+          timerEl.classList.toggle('low', sec <= 15 && !deckPicker.submitted);
+        } else {
+          timerEl.style.display = 'none';
+        }
+
+        const online = deckPicker.mode === 'online' && netCfg.on;
+        const statusEl = document.getElementById('deckStatus');
+        statusEl.style.display = online ? 'flex' : 'none';
+        if (!online) return;
+        const me = document.getElementById('deckStatusMe');
+        const opp = document.getElementById('deckStatusOpp');
+        me.textContent = deckPicker.submitted
+          ? 'Вы: колода готова ✓'
+          : `Вы: выбираете… (${deckPicker.draft.length}/${DECK_SIZE})`;
+        me.classList.toggle('ready', deckPicker.submitted);
+        opp.textContent = deckPicker.oppReady ? 'Соперник: колода готова ✓' : 'Соперник: выбирает…';
+        opp.classList.toggle('ready', deckPicker.oppReady);
+      }
+
+      function renderDeckPicker() {
+        if (!deckPicker.open) return;
+        const locked = deckPicker.submitted;
+        const draft = deckPicker.draft;
+
+        document.getElementById('deckTitle').textContent = deckPicker.title;
+
+        const activePreset = DECK_PRESETS.find(p =>
+          p.cards.length === draft.length && p.cards.every((id, i) => draft[i] === id));
+        document.getElementById('deckPresets').innerHTML = DECK_PRESETS.map(p =>
+          `<button class="deck-chip${activePreset && activePreset.id === p.id ? ' active' : ''}" ` +
+          `data-preset="${p.id}"${locked ? ' disabled' : ''}>${p.name}</button>`
+        ).join('');
+
+        let slotsHtml = '';
+        for (let i = 0; i < DECK_SIZE; i++) {
+          const card = draft[i] ? CARDS[draft[i]] : null;
+          if (card) {
+            slotsHtml += `
+              <button class="deck-slot filled" data-slot="${i}" title="Убрать: ${card.name}"${locked ? ' disabled' : ''}>
+                <span class="ds-cost">${card.cost}</span>
+                ${cardIconHtml(card.id)}
+                <span class="ds-name">${card.name}</span>
+              </button>`;
+          } else {
+            slotsHtml += `<div class="deck-slot empty"><span class="ds-plus">+</span><span class="ds-name">слот ${i + 1}</span></div>`;
+          }
+        }
+        document.getElementById('deckSlots').innerHTML = slotsHtml;
+
+        const poolFull = draft.length >= DECK_SIZE;
+        document.getElementById('deckPool').innerHTML = DECK_ORDER.map(id => {
+          const c = CARDS[id];
+          const picked = draft.includes(id);
+          const dis = locked || picked || poolFull;
+          const kind = c.type === 'spell' ? 'Заклинание' : (c.type === 'building' ? 'Постройка' : 'Юнит');
+          return `
+            <button class="deck-pool-card${picked ? ' picked' : ''}" data-card="${id}"${dis ? ' disabled' : ''}>
+              <span class="dpc-icon">${cardIconHtml(id)}</span>
+              <span class="dpc-body">
+                <span class="dpc-head"><strong>${c.glyph} ${c.name}</strong><span class="cost-pill">${c.cost}</span></span>
+                <span class="dpc-sub">${kind} • ${c.desc}</span>
+              </span>
+            </button>`;
+        }).join('');
+
+        const confirmBtn = document.getElementById('deckConfirmBtn');
+        confirmBtn.disabled = locked || draft.length < DECK_SIZE;
+        confirmBtn.textContent = locked ? 'Ждём соперника…' : 'В бой!';
+        document.getElementById('deckRandomBtn').disabled = locked;
+
+        const avg = avgCost(draft);
+        document.getElementById('deckHint').textContent =
+          `Карт: ${draft.length}/${DECK_SIZE} • средняя цена: ${avg ? avg.toFixed(2) : '—'} • клик по слоту — убрать карту`;
+
+        updateDeckStatusUi();
+      }
+
+      function confirmDeck() {
+        if (!deckPicker.open || deckPicker.submitted) return;
+        if (deckPicker.draft.length < DECK_SIZE) return;
+        submitDeck(deckPicker.draft);
+      }
+
+      // Бот/локально — сразу новый матч; онлайн — колода уходит хосту.
+      function submitDeck(cards) {
+        const deck = sanitizeDeck(cards);
+        if (deck.length < DECK_SIZE) return;
+        deckPicker.submitted = true;
+        saveDeck(deck);
+        if (deckPicker.mode !== 'online' || !netCfg.on) {
+          closeDeckPicker();
+          startBotMatch(deck);
+          return;
+        }
+        if (netCfg.isHost) {
+          netDecks[1] = deck;
+          renderDeckPicker();
+          maybeStartOnlineBattle();
+          return;
+        }
+        // запоминаем свою колоду локально: пригодится для префила следующей фазы выбора
+        state.decks = state.decks || {1: [], 2: []};
+        state.decks[1] = deck.slice();
+        postToParent({ type: 'CR_DECK', cards: deck });
+        renderDeckPicker();
+      }
+
+      // Время вышло: пустые слоты добиваются случайными картами.
+      function onDeckTimerExpired() {
+        if (!deckPicker.open || deckPicker.submitted || deckPicker.timerFired) return;
+        deckPicker.timerFired = true;
+        deckPicker.draft = fillDeckRandomly(deckPicker.draft);
+        renderDeckPicker();
+        submitDeck(deckPicker.draft);
+      }
+
+      function attachDeckPickerEvents() {
+        const modal = document.getElementById('deckModal');
+        if (!modal) return;
+        modal.addEventListener('click', (e) => {
+          const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+          if (!btn || btn.disabled) return;
+          SoundFX.unlockAndPlay();
+          if (btn.dataset.preset) {
+            if (deckPicker.submitted) return;
+            const preset = getPreset(btn.dataset.preset);
+            if (!preset) return;
+            deckPicker.draft = [...preset.cards];
+            renderDeckPicker();
+            return;
+          }
+          if (btn.dataset.slot != null) {
+            if (deckPicker.submitted) return;
+            const idx = Number(btn.dataset.slot);
+            if (!Number.isInteger(idx) || idx < 0 || idx >= deckPicker.draft.length) return;
+            deckPicker.draft.splice(idx, 1);
+            renderDeckPicker();
+            return;
+          }
+          if (btn.dataset.card) {
+            if (deckPicker.submitted) return;
+            const id = btn.dataset.card;
+            if (!CARDS[id] || deckPicker.draft.includes(id) || deckPicker.draft.length >= DECK_SIZE) return;
+            deckPicker.draft.push(id);
+            renderDeckPicker();
+            return;
+          }
+          if (btn.id === 'deckRandomBtn') {
+            if (deckPicker.submitted) return;
+            deckPicker.draft = randomDeckCards();
+            renderDeckPicker();
+            return;
+          }
+          if (btn.id === 'deckConfirmBtn') {
+            confirmDeck();
+          }
+        });
+      }
+
+      // Кнопки «Колода» (нав-панель и модалка окончания матча).
+      function requestDeckChange() {
+        if (deckPicker.open) return;
+        if (netCfg.on) {
+          // В онлайне новую фазу выбора запускает только хост (гость — кнопки заблокированы).
+          if (netCfg.isHost) startDeckPhase();
+          return;
+        }
+        if (state.phase === 'deck') return;
+        openDeckPicker({mode: 'bot', usePrevDeck: true, title: 'Смена колоды — начнётся новый матч'});
+      }
 
       const orbSprite = new Image();
       orbSprite.src = '../assets/texture/orb.png';
@@ -1473,6 +2092,8 @@
 
       const state = {
         paused: false,
+        phase: 'battle',          // 'deck' — фаза выбора колоды, 'battle' — бой
+        decks: {1: [], 2: []},    // итоговые колоды матча (8 карт у каждого)
         gameOver: false,
         winner: null,
         reason: '',
@@ -1543,9 +2164,11 @@
         return a;
       }
 
-      function createPlayerDeck() {
-        const pool = shuffleArray(DECK_ORDER);
-        const hand = pool.splice(0, 4);
+      // Колода игрока → перемешанная рука из 4 карт + очередь из 4 карт (drawCard доберёт).
+      function createPlayerDeck(cardIds) {
+        const list = sanitizeDeck(cardIds);
+        const pool = shuffleArray(list.length ? list : randomDeckCards());
+        const hand = pool.splice(0, HAND_SIZE);
         return {hand, queue: pool};
       }
 
@@ -1563,8 +2186,9 @@
         return [...makeSet(1), ...makeSet(2)];
       }
 
-      function initStateData() {
+      function initStateData(decks, opts = {}) {
         state.paused = false;
+        state.phase = opts.phase || 'battle';
         state.gameOver = false;
         state.winner = null;
         state.reason = '';
@@ -1584,9 +2208,16 @@
         state.hoverCell = null;
         state.nextUnitId = 1;
         state.lastUiKey = '';
+        const matchDecks = decks && typeof decks === 'object' ? decks : null;
+        const p1Deck = sanitizeDeck(matchDecks && matchDecks[1]);
+        const p2Deck = sanitizeDeck(matchDecks && matchDecks[2]);
+        state.decks = {
+          1: p1Deck.length ? p1Deck : randomDeckCards(),
+          2: p2Deck.length ? p2Deck : randomDeckCards()
+        };
         state.players = {
-          1: {elixir: START_ELIXIR, crowns: 0, ...createPlayerDeck()},
-          2: {elixir: START_ELIXIR, crowns: 0, ...createPlayerDeck()}
+          1: {elixir: START_ELIXIR, crowns: 0, ...createPlayerDeck(state.decks[1])},
+          2: {elixir: START_ELIXIR, crowns: 0, ...createPlayerDeck(state.decks[2])}
         };
         state.towers = createTowers();
         state.buildings = [];
@@ -1602,14 +2233,19 @@
         // новый матч — реванш снова доступен (если соперник в комнате)
         netCfg.opponentLeft = false;
         syncRematchButtons();
-        pushLog('gold', 'Матч 3:00 готов. Овертайм и 2x эликсир на 2:00.');
+        highlightDeckGuide();
+        if (!opts.silent) {
+          pushLog('gold', 'Матч 3:00 готов. Овертайм и 2x эликсир на 2:00.');
+          pushLog('gold', `Колода P1: ${deckNamesText(state.decks[1])}`);
+          if (netCfg.on) pushLog('gold', `Колода P2: ${deckNamesText(state.decks[2])}`);
+        }
       }
 
       function renderCardsGuideOnce() {
         const el = document.getElementById('cardsGuide');
         if (el.children.length) return;
         el.innerHTML = Object.values(CARDS).map(c => `
-          <div class="guide-item">
+          <div class="guide-item" data-card-id="${c.id}">
             <div class="guide-top">
               <strong>${c.glyph} ${c.name}${c.badge ? ` [${c.badge}]` : ''}</strong>
               <span class="guide-tag">${c.cost} эл</span>
@@ -1617,14 +2253,39 @@
             <span>${c.desc}</span>
           </div>
         `).join('');
+        highlightDeckGuide();
       }
 
-      function resetMatch() {
-        initStateData();
+      // Подсветка карт, которые входят в текущую колоду игрока.
+      function highlightDeckGuide() {
+        const el = document.getElementById('cardsGuide');
+        if (!el || !el.children.length) return;
+        const mine = new Set(sanitizeDeck(state.decks && state.decks[1]));
+        el.querySelectorAll('.guide-item').forEach((node) => {
+          node.classList.toggle('in-deck', mine.has(node.dataset.cardId));
+        });
+      }
+
+      function resetMatch(decks) {
+        initStateData(decks);
+        state.phase = 'battle';
+        setTickLabel('LIVE 1.0s');
+        highlightDeckGuide();
         SoundFX.start();
         SoundFX.startMatchMusic();
         showBanner('BATTLE START!');
         syncUI(true);
+      }
+
+      // Матч против бота: колода игрока из пикера + случайный пресет бота.
+      function startBotMatch(cards) {
+        const mine = sanitizeDeck(cards);
+        const botPreset = pickRandomBotPreset();
+        resetMatch({
+          1: mine.length ? mine : randomDeckCards(),
+          2: botPreset.cards
+        });
+        pushLog('skill', `Бот играет пресетом «${botPreset.name}».`);
       }
 
       function pushLog(type, text) {
@@ -1730,7 +2391,7 @@
       }
 
       function playCard(owner, cardId, col, row) {
-        if (state.gameOver) return false;
+        if (state.gameOver || state.phase !== 'battle') return false;
         SoundFX.unlockAndPlay();
         const card = CARDS[cardId];
         const player = state.players[owner];
@@ -1840,6 +2501,7 @@
 
       // Локальный ввод: хост/локальная игра исполняют карту сразу, гость отправляет команду хосту.
       function submitLocalDeploy(cardId, col, row) {
+        if (state.phase !== 'battle' || state.gameOver) return false;
         if (!netCfg.isGuest) return playCard(1, cardId, col, row);
         // Пока хост не пришлёт новый снапшот, рука/эликсир гостя устаревшие —
         // короткий лок приглушает повторные клики одним и тем же снапшотом.
@@ -1854,6 +2516,7 @@
 
       function submitLocalCycle() {
         if (!netCfg.isGuest) return false;
+        if (state.phase !== 'battle' || state.gameOver) return false;
         if (performance.now() < (state.netDeployLock || 0)) return false;
         const p = state.players[1];
         if (!p || p.elixir < 1 || !p.hand.length) return false;
@@ -1881,6 +2544,7 @@
       }
 
       function cycleDeckSlot(owner) {
+        if (state.phase !== 'battle' || state.gameOver) return false;
         SoundFX.unlockAndPlay();
         const p = state.players[owner];
         if (!p || p.elixir < 1 || !p.hand.length) return false;
@@ -2682,7 +3346,7 @@
       }
 
       function updateRealTime(dt) {
-        if (state.paused || state.gameOver) return;
+        if (state.paused || state.gameOver || state.phase !== 'battle') return;
         if (netCfg.isGuest) {
           guestCosmeticStep(dt);
           return;
@@ -3395,6 +4059,7 @@
           `;
           btn.addEventListener('pointerdown', (e) => {
             if (e.button !== 0) return;
+            if (deckPicker.open || state.phase !== 'battle') return;
             SoundFX.unlockAndPlay();
             const cardId = state.players[1].hand[i];
             if (!cardId) return;
@@ -3404,6 +4069,7 @@
             syncUI(true);
           });
           btn.addEventListener('click', () => {
+            if (deckPicker.open || state.phase !== 'battle') return;
             const cardId = state.players[1].hand[i];
             if (!cardId) return;
             state.selectedCardId = state.selectedCardId === cardId ? null : cardId;
@@ -3511,6 +4177,7 @@
 
       canvas.addEventListener('click', (e) => {
         SoundFX.unlockAndPlay();
+        if (deckPicker.open || state.phase !== 'battle') return;
         const cell = getCellFromClientXY(e.clientX, e.clientY);
         if (!cell || !state.selectedCardId) return;
         if (submitLocalDeploy(state.selectedCardId, cell.col, cell.row)) {
@@ -3535,6 +4202,7 @@
       });
       document.getElementById('pauseBtn').addEventListener('click', () => {
         if (netCfg.on) return;
+        if (deckPicker.open || state.phase !== 'battle') return;
         state.paused = !state.paused;
         document.getElementById('pauseBtn').textContent = state.paused ? 'Старт' : 'Пауза';
         document.getElementById('tickStatus').textContent = state.paused ? 'PAUSED' : 'LIVE 1.0s';
@@ -3542,6 +4210,8 @@
       document.getElementById('restartNavBtn').addEventListener('click', requestRestart);
       document.getElementById('newMatchBtn').addEventListener('click', requestRestart);
       document.getElementById('modalRematchBtn').addEventListener('click', requestRestart);
+      document.getElementById('deckNavBtn').addEventListener('click', requestDeckChange);
+      document.getElementById('modalNewDeckBtn').addEventListener('click', requestDeckChange);
       document.getElementById('modalCloseBtn').addEventListener('click', () => document.getElementById('gameOverModal').classList.remove('open'));
       document.getElementById('clearSelBtn').addEventListener('click', () => {state.selectedCardId = null; syncUI(true);});
       document.getElementById('cycleDeckBtn').addEventListener('click', () => {
@@ -3553,6 +4223,7 @@
       });
 
       window.addEventListener('keydown', (e) => {
+        if (deckPicker.open || state.phase !== 'battle') return;
         if (e.key === 'Escape') {
           state.selectedCardId = null;
           state.draggingCardId = null;
@@ -3578,6 +4249,7 @@
         const dt = Math.min(0.1, (now - lastTime) / 1000);
         lastTime = now;
         updateRealTime(dt);
+        deckPhaseTick();
         if (netCfg.isHost) hostPublishSnapshot(dt);
         renderEnvironment();
         renderBoard();
@@ -3596,11 +4268,139 @@
         } catch (_) {}
       }
 
+      // ── Онлайн: фаза выбора колоды (2 минуты, хост — арбитр) ───────────────
+      function startDeckPhase() {
+        if (!netCfg.isHost) return;
+        const prevDeck = sanitizeDeck(state.decks && state.decks[1]);
+        deckPhase.active = true;
+        deckPhase.endsAt = performance.now() + DECK_PHASE_MS;
+        netDecks[1] = null;
+        netDecks[2] = null;
+        initStateData(null, {silent: true, phase: 'deck'});
+        openDeckPicker({timed: true, mode: 'online', draft: prevDeck, title: 'Соберите колоду — 8 карт'});
+        postToParent({ type: 'CR_DECK_PHASE_START' });
+        snapshotAcc = SNAPSHOT_INTERVAL;   // снапшот с таймером уйдёт на ближайшем кадре
+      }
+
+      function maybeStartOnlineBattle() {
+        if (!netCfg.isHost || state.phase !== 'deck') return;
+        if (!netDecks[1]) return;
+        if (netDecks[2]) {
+          startOnlineBattle();
+          return;
+        }
+        // Время вышло, а гость колоду так и не прислал — берём случайную.
+        if (deckPhase.endsAt && performance.now() >= deckPhase.endsAt) {
+          netDecks[2] = randomDeckCards();
+          startOnlineBattle();
+        }
+      }
+
+      function startOnlineBattle() {
+        if (!netCfg.isHost) return;
+        const decks = {
+          1: sanitizeDeck(netDecks[1]).length ? sanitizeDeck(netDecks[1]) : randomDeckCards(),
+          2: sanitizeDeck(netDecks[2]).length ? sanitizeDeck(netDecks[2]) : randomDeckCards()
+        };
+        netDecks[1] = decks[1];
+        netDecks[2] = decks[2];
+        deckPhase.active = false;
+        deckPhase.endsAt = 0;
+        closeDeckPicker();
+        resetMatch(decks);
+        snapshotAcc = SNAPSHOT_INTERVAL;
+      }
+
+      // Хост: тик таймера фазы выбора. По истечении — добивка пустых слотов и старт боя.
+      function hostDeckPhaseTick() {
+        if (!netCfg.isHost || state.phase !== 'deck' || !deckPhase.active) return;
+        const remaining = Math.max(0, deckPhase.endsAt - performance.now());
+        if (remaining > 0) {
+          if (deckPicker.open) updateDeckStatusUi();
+          return;
+        }
+        if (!netDecks[1]) {
+          netDecks[1] = fillDeckRandomly(deckPicker.open ? deckPicker.draft : []);
+          saveDeck(netDecks[1]);
+          if (deckPicker.open && !deckPicker.submitted) {
+            deckPicker.draft = netDecks[1].slice();
+            deckPicker.timerFired = true;
+            deckPicker.submitted = true;
+            renderDeckPicker();
+          }
+        }
+        if (!netDecks[2]) netDecks[2] = randomDeckCards();
+        startOnlineBattle();
+      }
+
+      // Тик фазы выбора в общем цикле: хост — по своим часам, гость — по синхронизированным.
+      function deckPhaseTick() {
+        if (netCfg.on && netCfg.isHost) {
+          hostDeckPhaseTick();
+          return;
+        }
+        if (!deckPicker.open || !deckPicker.timed) return;
+        updateDeckStatusUi();
+        if (deckPicker.submitted || deckPicker.timerFired) return;
+        if (deckPickerRemaining() <= 0) onDeckTimerExpired();
+      }
+
+      // Гость: хост прислал команду «новая фаза выбора колоды».
+      function applyRemoteDeckPhase() {
+        if (!netCfg.isGuest) return;
+        const prevDeck = sanitizeDeck(deckPicker.open ? deckPicker.draft : (state.decks && state.decks[1]));
+        if (state.phase !== 'deck' || state.gameOver) {
+          // Фаза пришла посреди/после боя — локально чистим поле (снапшоты хоста всё перезапишут).
+          state.gameOver = false;
+          state.winner = null;
+          state.reason = '';
+          state.units = [];
+          state.buildings = [];
+          state.towers = createTowers();
+          state.rageZones = [];
+          state.pendingStrikes = [];
+          state.projectiles = [];
+          state.effects = [];
+          state.popups = [];
+          state.logs = [];
+          state.elapsed = 0;
+          state.smoothElixir = START_ELIXIR;
+          state.lastP1Elixir = START_ELIXIR;
+          state.elixirSeeded = false;
+          document.getElementById('gameOverModal').classList.remove('open');
+          SoundFX.stopMusic();
+        }
+        openDeckPicker({timed: true, mode: 'online', draft: prevDeck, title: 'Соберите колоду — 8 карт'});
+      }
+
+      // Гость: хост запустил бой — закрываем пикер и стартуем локальный отсчёт.
+      function enterBattleFromDeckPhase() {
+        if (state.phase === 'battle') return;
+        state.phase = 'battle';
+        if (deckPicker.open) closeDeckPicker();
+        state.paused = false;
+        setTickLabel('LIVE 1.0s');
+        SoundFX.start();
+        SoundFX.startMatchMusic();
+        showBanner('BATTLE START!');
+        syncUI(true);
+      }
+
+      // Хост: гость прислал свою колоду (пустые слоты добиваются случайными).
+      function applyRemoteDeck(cards) {
+        if (!netCfg.isHost || state.phase !== 'deck') return;
+        const deck = sanitizeDeck(cards);
+        netDecks[2] = deck.length ? fillDeckRandomly(deck) : randomDeckCards();
+        deckPicker.oppReady = Boolean(netDecks[2]);
+        if (deckPicker.open) renderDeckPicker();
+        maybeStartOnlineBattle();
+      }
+
       // Реванш/рестарт недоступны гостю (рестарт инициирует только хост)
       // и любому игроку, если соперник уже вышел из комнаты.
       function syncRematchButtons() {
         const locked = netCfg.isGuest || (netCfg.on && netCfg.opponentLeft);
-        ['restartNavBtn', 'newMatchBtn', 'modalRematchBtn'].forEach((id) => {
+        ['restartNavBtn', 'newMatchBtn', 'modalRematchBtn', 'deckNavBtn', 'modalNewDeckBtn'].forEach((id) => {
           const btn = document.getElementById(id);
           if (btn) btn.disabled = locked;
         });
@@ -3626,7 +4426,8 @@
       function requestRestart() {
         if (netCfg.isGuest) return;
         if (netCfg.on && netCfg.opponentLeft) return;
-        resetMatch();
+        if (state.phase === 'deck') return;   // в фазе выбора колоды рестарт не нужен
+        resetMatch(state.decks);
         if (netCfg.isHost) postToParent({ type: 'CR_RESTART' });
       }
 
@@ -3634,6 +4435,9 @@
       function exportSnapshot() {
         return {
           v: 1,
+          phase: state.phase,
+          deckRemaining: deckPhase.active ? Math.max(0, deckPhase.endsAt - performance.now()) : 0,
+          deckReady: {1: Boolean(netDecks[1]), 2: Boolean(netDecks[2])},
           elapsed: state.elapsed,
           tickCount: state.tickCount,
           tickAcc: state.tickAcc,
@@ -3846,6 +4650,20 @@
         if (snap.gameOver && !state.gameOver) {
           applyGameOver(snap.winner === 1 ? 2 : 1, mirrorText(snap.reason || 'Матч завершён.'));
         }
+
+        // Фаза матча: хост держит таймер выбора колоды, гость его зеркалит.
+        if (snap.phase === 'deck') {
+          if (deckPicker.open && deckPicker.timed && typeof snap.deckRemaining === 'number') {
+            deckPicker.endsAt = performance.now() + snap.deckRemaining;
+          }
+          const oppReady = Boolean(snap.deckReady && snap.deckReady[1]);
+          if (deckPicker.open && oppReady !== deckPicker.oppReady) {
+            deckPicker.oppReady = oppReady;
+            renderDeckPicker();
+          }
+        } else if (snap.phase === 'battle') {
+          enterBattleFromDeckPhase();
+        }
       }
 
       // Косметика гостя между снапшотами: плавные перемещения, затухание эффектов.
@@ -3900,6 +4718,8 @@
 
       function applyRemoteReset() {
         state.paused = false;
+        state.phase = 'battle';
+        if (deckPicker.open) closeDeckPicker();
         state.gameOver = false;
         state.winner = null;
         state.reason = '';
@@ -3923,6 +4743,7 @@
         document.getElementById('gameOverModal').classList.remove('open');
         netCfg.opponentLeft = false;
         syncRematchButtons();
+        setTickLabel('LIVE 1.0s');
         SoundFX.start();
         SoundFX.startMatchMusic();
         showBanner('BATTLE START!');
@@ -3933,6 +4754,11 @@
         // Соперник вышел из комнаты — реванш уже невозможен (даже если матч завершён).
         netCfg.opponentLeft = true;
         syncRematchButtons();
+        // Выход соперника во время выбора колоды — фаза срывается, пикер закрываем.
+        deckPhase.active = false;
+        deckPhase.endsAt = 0;
+        if (deckPicker.open) closeDeckPicker();
+        if (state.phase === 'deck') state.phase = 'battle';
         if (state.gameOver) {
           // Матч уже закончен (например, соперник вышел после поражения):
           // модалку не перетираем, только уточняем причину, если она открыта.
@@ -3978,8 +4804,17 @@
           case 'CR_MENU_RESULT':
             if (data.confirmed) {
               state.paused = true;
+              deckPhase.active = false;
+              deckPhase.endsAt = 0;
+              if (deckPicker.open) closeDeckPicker();
               SoundFX.stopMusic();
             }
+            break;
+          case 'CR_APPLY_DECK':
+            applyRemoteDeck(data.cards);
+            break;
+          case 'CR_APPLY_DECK_PHASE':
+            applyRemoteDeckPhase();
             break;
           default:
             break;
@@ -4002,9 +4837,20 @@
       }
 
       resizeCanvas();
-      initStateData();
+      initStateData(null, {silent: true, phase: 'deck'});
       syncUI(true);
       attachNetBridge();
+      attachDeckPickerEvents();
+      if (netCfg.on) {
+        // Онлайн: сначала выбор колоды (хост ведёт таймер, гость его зеркалит).
+        state.phase = 'deck';
+        state.paused = true;
+        if (netCfg.isHost) startDeckPhase();
+        else openDeckPicker({timed: true, mode: 'online', title: 'Соберите колоду — 8 карт'});
+      } else {
+        // Против бота: матч ждёт, пока игрок соберёт колоду.
+        openDeckPicker({mode: 'bot', title: 'Соберите колоду — 8 карт'});
+      }
       requestAnimationFrame(loop);
     })();
   </script>
