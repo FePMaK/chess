@@ -9,6 +9,9 @@ import { chessRoyaleMode } from './modes/chessroyale/controller.js';
 // Изолированные режимы монтируются в #modeMount (а не в #gameScreen).
 const ISOLATED_MODE_IDS = new Set(['moba', 'chessroyale']);
 
+// Режимы без локальной (hot-seat) игры: в меню остаются только «Играть с ботом» и онлайн.
+const NO_HOTSEAT_MODE_IDS = new Set(['chessroyale']);
+
 const MODES = {
   rpg: assertModeContract(rpgMode),
   moba: assertModeContract(mobaMode),
@@ -127,11 +130,32 @@ function openModeMenu() {
     modeMount.innerHTML = '';
   }
   if (modeScreen) modeScreen.style.display = 'flex';
+
+  // Возврат в меню после онлайн-матча: режим комнаты пришёл с сервера и мог не совпасть
+  // с пунктом селекта — синхронизируем селект и заново применяем доступность кнопок старта.
+  const modeSelect = document.getElementById('modeSelect');
+  if (modeSelect && MODES[selectedModeId]) modeSelect.value = selectedModeId;
+  syncBotControlsAvailability();
 }
 
 function syncBotControlsAvailability() {
   const botBtn = document.getElementById('startBotBtn');
-  if (botBtn) botBtn.disabled = false;
+  const hotRow = document.getElementById('hotSeatRow');
+  const hotBtn = document.getElementById('startHotSeatBtn');
+  const title = document.getElementById('startBoxTitle');
+  const noHotseat = NO_HOTSEAT_MODE_IDS.has(selectedModeId);
+
+  // .room-row имеет display:flex, поэтому атрибут hidden не сработает — только inline-стиль.
+  if (hotRow) hotRow.style.display = noHotseat ? 'none' : '';
+  if (hotBtn) hotBtn.disabled = noHotseat;
+  if (title) {
+    title.textContent = noHotseat ? 'Режим и старт против бота' : 'Режим и локальный старт';
+  }
+  if (botBtn) {
+    botBtn.disabled = false;
+    // Без локального старта «Играть с ботом» становится основной кнопкой режима.
+    botBtn.classList.toggle('btn-green', noHotseat);
+  }
 }
 
 function bindShellEvents() {
@@ -148,6 +172,10 @@ function bindShellEvents() {
   syncBotControlsAvailability();
 
   document.getElementById('startHotSeatBtn')?.addEventListener('click', () => {
+    if (NO_HOTSEAT_MODE_IDS.has(selectedModeId)) {
+      syncBotControlsAvailability();
+      return;
+    }
     onlineMode = false;
     myColor = null;
     mountMode(selectedModeId, {

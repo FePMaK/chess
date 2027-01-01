@@ -1484,6 +1484,10 @@
         elixirAcc: 0,
         smoothElixir: START_ELIXIR,
         lastP1Elixir: START_ELIXIR,
+        // гость: сид smoothElixir берём из первого снапшота и дальше ведём сами
+        elixirSeeded: false,
+        // гость: до какого момента (performance.now) не дублировать звук своего развёртывания
+        localDeployPending: 0,
         botAcc: 0,
         selectedCardId: null,
         draggingCardId: null,
@@ -1515,10 +1519,20 @@
           embedded: Boolean(window.parent && window.parent !== window),
           myName: '',
           oppName: '',
-          ready: false
+          ready: false,
+          // соперник вышел из комнаты — реванш невозможен (см. syncRematchButtons)
+          opponentLeft: false
         };
       })();
       const SNAPSHOT_INTERVAL = 0.1;   // как часто хост публикует снапшот, сек
+
+      // Гость (чёрные) в своём окне остаётся «владельцем 1» (зеркало: своя половина снизу),
+      // но его фигуры и король должны рисоваться чёрными. Возвращает цвет стороны:
+      // 1 = белые, 2 = чёрные. Для хоста, бота и локальной игры — тождественная функция.
+      function visualOwner(owner) {
+        if (!netCfg.isGuest) return owner;
+        return owner === 1 ? 2 : 1;
+      }
 
       function shuffleArray(arr) {
         const a = [...arr];
@@ -1562,6 +1576,8 @@
         state.elixirAcc = 0;
         state.smoothElixir = START_ELIXIR;
         state.lastP1Elixir = START_ELIXIR;
+        state.elixirSeeded = false;
+        state.localDeployPending = 0;
         state.botAcc = 0.8;
         state.selectedCardId = null;
         state.draggingCardId = null;
@@ -1583,6 +1599,9 @@
         state.logs = [];
         document.getElementById('gameOverModal').classList.remove('open');
         document.getElementById('pauseBtn').textContent = 'Пауза';
+        // новый матч — реванш снова доступен (если соперник в комнате)
+        netCfg.opponentLeft = false;
+        syncRematchButtons();
         pushLog('gold', 'Матч 3:00 готов. Овертайм и 2x эликсир на 2:00.');
       }
 
@@ -1827,6 +1846,7 @@
         if (performance.now() < (state.netDeployLock || 0)) return false;
         if (!canGuestDeploy(cardId, col, row)) return false;
         state.netDeployLock = performance.now() + SNAPSHOT_INTERVAL * 1600;
+        state.localDeployPending = performance.now() + 1200;
         postToParent({ type: 'CR_DEPLOY', cardId, col, row: ROWS - 1 - row });
         SoundFX.moveSelf();
         return true;
@@ -1838,6 +1858,7 @@
         const p = state.players[1];
         if (!p || p.elixir < 1 || !p.hand.length) return false;
         state.netDeployLock = performance.now() + SNAPSHOT_INTERVAL * 1600;
+        state.localDeployPending = performance.now() + 1200;
         postToParent({ type: 'CR_CYCLE' });
         SoundFX.moveSelf();
         return true;
@@ -2879,7 +2900,7 @@
       function drawPieceSpriteTo(targetCtx, owner, piece, glyph, x, y, cw, ch, badge = '', tint = null) {
         drawSoftShadow(targetCtx, x, y, cw, ch, 1);
 
-        const key = (owner === 1 ? 'w' : 'b') + (piece || 'p');
+        const key = (visualOwner(owner) === 1 ? 'w' : 'b') + (piece || 'p');
         const img = pieceSprites[key];
         targetCtx.save();
         targetCtx.shadowColor = 'rgba(0, 0, 0, 0.32)';
@@ -2898,11 +2919,12 @@
           }
         } else {
           const rad = Math.min(cw, ch) * 0.35;
-          targetCtx.fillStyle = owner === 1 ? '#262421' : '#f3f1eb';
+          const whiteSide = visualOwner(owner) === 1;
+          targetCtx.fillStyle = whiteSide ? '#262421' : '#f3f1eb';
           targetCtx.beginPath();
           targetCtx.arc(x, y, rad, 0, Math.PI * 2);
           targetCtx.fill();
-          targetCtx.fillStyle = owner === 1 ? '#fff' : '#1b1916';
+          targetCtx.fillStyle = whiteSide ? '#fff' : '#1b1916';
           targetCtx.font = `700 ${Math.round(rad * 1.15)}px sans-serif`;
           targetCtx.textAlign = 'center';
           targetCtx.textBaseline = 'middle';
@@ -3574,6 +3596,16 @@
         } catch (_) {}
       }
 
+      // Реванш/рестарт недоступны гостю (рестарт инициирует только хост)
+      // и любому игроку, если соперник уже вышел из комнаты.
+      function syncRematchButtons() {
+        const locked = netCfg.isGuest || (netCfg.on && netCfg.opponentLeft);
+        ['restartNavBtn', 'newMatchBtn', 'modalRematchBtn'].forEach((id) => {
+          const btn = document.getElementById(id);
+          if (btn) btn.disabled = locked;
+        });
+      }
+
       function applyNetUiLocks() {
         if (!netCfg.on) return;
         const pauseBtn = document.getElementById('pauseBtn');
@@ -3587,17 +3619,13 @@
           modeBtn.classList.remove('active');
           modeBtn.textContent = netCfg.isHost ? 'Хост (белые)' : 'Гость (чёрные)';
         }
-        if (netCfg.isGuest) {
-          ['restartNavBtn', 'newMatchBtn', 'modalRematchBtn'].forEach((id) => {
-            const btn = document.getElementById(id);
-            if (btn) btn.disabled = true;
-          });
-        }
+        syncRematchButtons();
       }
 
-      // Рестарт инициирует только хост; у гостя кнопки рестарта заблокированы.
+      // Рестарт инициирует только хост; у гостя и после выхода соперника реванш недоступен.
       function requestRestart() {
         if (netCfg.isGuest) return;
+        if (netCfg.on && netCfg.opponentLeft) return;
         resetMatch();
         if (netCfg.isHost) postToParent({ type: 'CR_RESTART' });
       }
@@ -3667,19 +3695,85 @@
           .replace(/\((\d+), (\d+)\)/g, (m, c, r) => `(${c}, ${ROWS - Number(r) + 1})`);
       }
 
+      // ── Гость: озвучка боевых событий по диффу снапшотов ─────────────────
+      // Хост проигрывает звуки внутри тика симуляции (runAutoTick, playCard, applySpell…),
+      // гость тик не крутит — поэтому выводим звуки из изменений состояния между снапшотами.
+      function playGuestSnapshotSounds(prev, units, towers, buildings, pendingStrikes, projectiles) {
+        const aliveIds = new Set();
+
+        // спавн юнитов и промоушен
+        for (const u of units) {
+          aliveIds.add(u.id);
+          const old = prev.units.get(u.id);
+          if (!old) {
+            // своё развёртывание гость уже озвучил локально (submitLocalDeploy / submitLocalCycle)
+            if (u.owner === 2) SoundFX.moveOpp();
+            else if (!state.localDeployPending) SoundFX.moveSelf();
+            continue;
+          }
+          if (!old.promoted && u.promoted) SoundFX.promote();
+        }
+
+        // новые постройки и касты заклинаний
+        for (const b of buildings) {
+          if (!prev.buildings.has(b.id)) SoundFX.castle();
+        }
+        if (pendingStrikes.length > prev.strikeCount) SoundFX.castle();
+        const casts = projectiles.filter(p => p.kind === 'fireball' || p.kind === 'barrel').length;
+        if (casts > prev.castCount) SoundFX.castle();
+
+        // попадания, гибель юнитов, разрушение башен
+        let hit = false;
+        for (const u of units) {
+          const old = prev.units.get(u.id);
+          if (old && u.hp < old.hp) hit = true;
+        }
+        for (const [id, old] of prev.units) {
+          if (old.hp > 0 && !aliveIds.has(id)) hit = true;
+        }
+        for (const t of towers) {
+          const oldHp = prev.towers.get(t.id);
+          if (oldHp == null) continue;
+          if (t.hp < oldHp) hit = true;
+          if (oldHp > 0 && t.hp <= 0) SoundFX.castle();
+        }
+        for (const b of buildings) {
+          const oldHp = prev.buildings.get(b.id);
+          if (oldHp != null && b.hp < oldHp) hit = true;
+        }
+        if (hit) SoundFX.capture();
+      }
+
       // ── Гость: применение снапшота хоста ─────────────────────────────────
       function applyRemoteSnapshot(snap) {
         if (!snap || typeof snap !== 'object') return;
 
-        // запоминаем отрисованные позиции, чтобы доехать до новых без телепорта
-        const prevPos = new Map();
-        for (const u of state.units) prevPos.set(u.id, {col: u.visCol, row: u.visRow});
+        // «снимок до»: нужен для плавного движения, звуковых диффов и джолта эликсира
+        const prev = {
+          units: new Map(),
+          towers: new Map(),
+          buildings: new Map(),
+          strikeCount: state.pendingStrikes.length,
+          castCount: state.projectiles.filter(p => p.kind === 'fireball' || p.kind === 'barrel').length,
+          tenSecPlayed: state.tenSecPlayed,
+          finalMusicTriggered: state.finalMusicTriggered
+        };
+        for (const u of state.units) {
+          prev.units.set(u.id, {
+            col: u.col, row: u.row, hp: u.hp, promoted: !!u.promoted,
+            visCol: u.visCol, visRow: u.visRow,
+            moveAnim: u.moveAnim || 0, atkAnim: u.atkAnim || 0, spawnTimer: u.spawnTimer || 0
+          });
+        }
+        for (const t of state.towers) prev.towers.set(t.id, t.hp);
+        for (const b of state.buildings) prev.buildings.set(b.id, b.hp);
 
         state.elapsed = snap.elapsed || 0;
         state.tickCount = snap.tickCount || 0;
         state.tickAcc = snap.tickAcc || 0;
         state.elixirAcc = snap.elixirAcc || 0;
-        if (typeof snap.smoothElixir === 'number') state.smoothElixir = snap.smoothElixir;
+        // smoothElixir хоста НЕ берём: там это сглаженное значение P1 хоста,
+        // а «мой» игрок у гостя — это P2 хоста. Полоску ведём сами (см. guestCosmeticStep).
         state.nextUnitId = snap.nextUnitId || state.nextUnitId;
         state.finalMusicTriggered = Boolean(snap.finalMusicTriggered);
         state.tenSecPlayed = Boolean(snap.tenSecPlayed);
@@ -3689,25 +3783,65 @@
           1: (snap.players && snap.players[2]) || {elixir: 0, crowns: 0, hand: [], queue: []},
           2: (snap.players && snap.players[1]) || {elixir: 0, crowns: 0, hand: [], queue: []}
         };
-        state.towers = (snap.towers || []).map(mirrorEntity);
-        state.buildings = (snap.buildings || []).map(mirrorEntity);
+        if (!state.elixirSeeded) {
+          state.elixirSeeded = true;
+          state.smoothElixir = state.players[1].elixir;
+          state.lastP1Elixir = state.players[1].elixir;
+        }
+
+        const towers = (snap.towers || []).map(mirrorEntity);
+        const buildings = (snap.buildings || []).map(mirrorEntity);
+        const pendingStrikes = (snap.pendingStrikes || []).map(mirrorEntity);
+        const projectiles = (snap.projectiles || []).map(mirrorEntity);
+        const units = (snap.units || []).map(mirrorEntity);
+
+        state.towers = towers;
+        state.buildings = buildings;
         state.rageZones = (snap.rageZones || []).map(mirrorEntity);
-        state.pendingStrikes = (snap.pendingStrikes || []).map(mirrorEntity);
-        state.projectiles = (snap.projectiles || []).map(mirrorEntity);
+        state.pendingStrikes = pendingStrikes;
+        state.projectiles = projectiles;
         state.effects = (snap.effects || []).map(mirrorEntity);
         state.popups = (snap.popups || []).map(mirrorEntity);
         state.logs = (snap.logs || []).map(l => ({type: l.type, text: mirrorText(l.text)}));
 
-        const units = (snap.units || []).map(mirrorEntity);
+        // Плавность: визуальную позицию не сбрасываем.
+        // — цель (col/row) не изменилась → продолжаем текущее скольжение (moveAnim не перезапускаем);
+        // — изменилась → стартуем новый «hop» (moveAnim = 0), скольжение идёт из текущей vis-точки.
         for (const u of units) {
-          const prev = prevPos.get(u.id);
-          u.fromCol = prev ? prev.col : u.col;
-          u.fromRow = prev ? prev.row : u.row;
-          u.visCol = u.fromCol;
-          u.visRow = u.fromRow;
-          u.moveAnim = 0;
+          const old = prev.units.get(u.id);
+          if (!old) {
+            u.fromCol = u.col;
+            u.fromRow = u.row;
+            u.visCol = u.col;
+            u.visRow = u.row;
+            u.moveAnim = 1;
+            continue;
+          }
+          const moved = Math.abs(u.col - old.col) > 1e-6 || Math.abs(u.row - old.row) > 1e-6;
+          u.fromCol = old.visCol;
+          u.fromRow = old.visRow;
+          u.visCol = old.visCol;
+          u.visRow = old.visRow;
+          u.moveAnim = moved ? 0 : Math.min(1, old.moveAnim);
+          // локальные анимации не должны откатываться назад (снапшот запаздывает)
+          u.atkAnim = Math.max(u.atkAnim || 0, old.atkAnim);
+          u.spawnTimer = Math.min(u.spawnTimer || 0, old.spawnTimer);
         }
         state.units = units;
+
+        // звуки боя и переходы фаз матча
+        playGuestSnapshotSounds(prev, units, towers, buildings, pendingStrikes, projectiles);
+        state.localDeployPending = false;
+
+        if (snap.tenSecPlayed && !prev.tenSecPlayed) SoundFX.tenSec();
+        if (snap.finalMusicTriggered && !prev.finalMusicTriggered) {
+          SoundFX.switchToFinalMusic();
+          showBanner('OVERTIME • 2X ELIXIR!');
+        }
+
+        // джолт полоски эликсира — как у хоста (updateRealTime)
+        if (state.players[1].elixir > state.lastP1Elixir) triggerElixirJolt();
+        state.lastP1Elixir = state.players[1].elixir;
 
         if (snap.gameOver && !state.gameOver) {
           applyGameOver(snap.winner === 1 ? 2 : 1, mirrorText(snap.reason || 'Матч завершён.'));
@@ -3716,16 +3850,14 @@
 
       // Косметика гостя между снапшотами: плавные перемещения, затухание эффектов.
       function guestCosmeticStep(dt) {
+        // плавное «догоняние» цели, не зависящее от частоты снапшотов (≈0.28 c до ~98 % пути)
+        const glide = 1 - Math.exp(-dt * 14);
         for (const u of state.units) {
-          if (u.moveAnim < 1) {
-            u.moveAnim = Math.min(1, u.moveAnim + dt / 0.28);
-            const k = 1 - Math.pow(1 - u.moveAnim, 3);
-            u.visCol = u.fromCol + (u.col - u.fromCol) * k;
-            u.visRow = u.fromRow + (u.row - u.fromRow) * k;
-          } else {
-            u.visCol = u.col;
-            u.visRow = u.row;
-          }
+          u.visCol += (u.col - u.visCol) * glide;
+          u.visRow += (u.row - u.visRow) * glide;
+          if (Math.abs(u.col - u.visCol) < 0.002) u.visCol = u.col;
+          if (Math.abs(u.row - u.visRow) < 0.002) u.visRow = u.row;
+          if (u.moveAnim < 1) u.moveAnim = Math.min(1, u.moveAnim + dt / 0.28);
           if (u.atkAnim > 0) u.atkAnim = Math.max(0, u.atkAnim - dt * 4.2);
           if (u.spawnTimer > 0) u.spawnTimer = Math.max(0, u.spawnTimer - dt);
         }
@@ -3756,12 +3888,14 @@
             if (p.life <= 0) state.projectiles.splice(i, 1);
           }
         }
-        const targetElixir = state.players[1] ? state.players[1].elixir : state.smoothElixir;
-        if (state.smoothElixir < targetElixir) {
-          state.smoothElixir = Math.min(targetElixir, state.smoothElixir + dt * 1.6);
-        } else if (state.smoothElixir > targetElixir) {
-          state.smoothElixir = Math.max(targetElixir, state.smoothElixir - dt * 4);
-        }
+        // эликсир: та же формула, что у хоста в updateRealTime, но цель — «мой» игрок (state.players[1])
+        const myElixir = state.players[1] ? state.players[1].elixir : state.smoothElixir;
+        const gain = isOvertime() ? 2 : 1;
+        const targetElixir = myElixir < MAX_ELIXIR
+          ? Math.min(MAX_ELIXIR, myElixir + (state.elixirAcc / ELIXIR_INTERVAL) * gain)
+          : MAX_ELIXIR;
+        const lerpAlpha = 1 - Math.exp(-dt * 18);
+        state.smoothElixir += (targetElixir - state.smoothElixir) * lerpAlpha;
       }
 
       function applyRemoteReset() {
@@ -3773,7 +3907,22 @@
         state.draggingCardId = null;
         state.hoverCell = null;
         state.logs = [];
+        // чистим зеркальные сущности, чтобы диффы звуков/эликсира стартовали с чистого листа
+        state.units = [];
+        state.buildings = [];
+        state.towers = createTowers();
+        state.rageZones = [];
+        state.pendingStrikes = [];
+        state.projectiles = [];
+        state.effects = [];
+        state.popups = [];
+        state.smoothElixir = START_ELIXIR;
+        state.lastP1Elixir = START_ELIXIR;
+        state.elixirSeeded = false;
+        state.localDeployPending = false;
         document.getElementById('gameOverModal').classList.remove('open');
+        netCfg.opponentLeft = false;
+        syncRematchButtons();
         SoundFX.start();
         SoundFX.startMatchMusic();
         showBanner('BATTLE START!');
@@ -3781,7 +3930,17 @@
       }
 
       function showOpponentLeft(reason) {
-        if (state.gameOver) return;
+        // Соперник вышел из комнаты — реванш уже невозможен (даже если матч завершён).
+        netCfg.opponentLeft = true;
+        syncRematchButtons();
+        if (state.gameOver) {
+          // Матч уже закончен (например, соперник вышел после поражения):
+          // модалку не перетираем, только уточняем причину, если она открыта.
+          if (document.getElementById('gameOverModal').classList.contains('open')) {
+            document.getElementById('modalDesc').textContent = reason || 'Соперник покинул матч.';
+          }
+          return;
+        }
         applyGameOver(1, reason || 'Соперник покинул матч.');
         document.getElementById('modalTitle').textContent = 'Соперник вышел';
       }
